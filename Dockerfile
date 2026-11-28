@@ -19,16 +19,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Install poetry
-RUN curl -sSL https://install.python-poetry.org | python3 -
-ENV PATH="/root/.local/bin:$PATH"
+# Install uv (pinned to the version used to generate uv.lock)
+COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uv /uvx /bin/
 
-# Copy only requirements to cache them in docker layer
-COPY pyproject.toml poetry.lock* /app/
+# uv creates /app/.venv by default; put its binaries on PATH so plain
+# `python` and `gunicorn` commands below use the locked environment.
+ENV PATH="/app/.venv/bin:$PATH"
 
-# Project initialization:
-RUN poetry config virtualenvs.create false \
-    && poetry install --no-interaction --no-ansi --no-root
+# Copy the dependency manifests first so this layer is cached between builds
+COPY pyproject.toml uv.lock ./
+
+# Install dependencies from the lockfile (project source is copied later)
+RUN uv sync --frozen --no-install-project
 
 # Copy the rest of the application code
 COPY . /app/

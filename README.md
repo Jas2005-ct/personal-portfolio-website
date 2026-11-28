@@ -21,7 +21,7 @@ A full-stack Django application serving as both a public portfolio and a private
 | Authentication | Custom User Model with Email |
 | File Storage | Cloudinary |
 | Deployment | Render, Gunicorn, Whitenoise |
-| Package Manager | Poetry |
+| Package Manager | uv |
 
 ## Project Structure
 
@@ -45,7 +45,7 @@ media/                # User-uploaded files
 ### Prerequisites
 
 - Python 3.12+
-- Poetry
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - PostgreSQL (for production)
 
 ### Installation
@@ -57,9 +57,13 @@ media/                # User-uploaded files
    ```
 
 2. **Install dependencies**
+
+   uv installs exactly the versions pinned in `uv.lock` into a local `.venv`:
    ```bash
-   poetry install
+   uv sync
    ```
+
+   To add or update a dependency, use `uv add <package>` (updates both `pyproject.toml` and `uv.lock`). After editing `pyproject.toml` by hand, run `uv lock` to refresh the lockfile.
 
 3. **Environment variables**
    ```bash
@@ -69,17 +73,17 @@ media/                # User-uploaded files
 
 4. **Run migrations**
    ```bash
-   poetry run python manage.py migrate
+   uv run python manage.py migrate
    ```
 
 5. **Create superuser**
    ```bash
-   poetry run python manage.py createsuperuser
+   uv run python manage.py createsuperuser
    ```
 
 6. **Start development server**
    ```bash
-   poetry run python manage.py runserver
+   uv run python manage.py runserver
    ```
 
 Visit `http://localhost:8000` for the portfolio and `http://localhost:8000/dashboard` for the admin panel.
@@ -107,7 +111,7 @@ Visit `http://localhost:8000` for the portfolio and `http://localhost:8000/dashb
 4. Deploy automatically triggers on push
 
 The `build.sh` script handles:
-- Dependency installation via Poetry
+- Dependency installation via uv (`uv sync --frozen --inexact`, using the committed `uv.lock`)
 - Static file collection
 - Database migrations
 - Auto-creation of superuser (if environment variables are set)
