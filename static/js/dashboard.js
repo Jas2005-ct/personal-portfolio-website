@@ -74,7 +74,54 @@ $(document).ready(function() {
                 loadList('professions', '#professions-list');
                 loadList('certificates', '#certificates-list');
                 loadList('projects', '#projects-list');
+                loadMessages();
             }
+
+            function loadMessages() {
+                $.get('/api/contact/', function(data) {
+                    const container = $('#messages-list');
+                    container.empty();
+                    if (!data.length) {
+                        container.append($('<p class="text-muted">No messages yet.</p>'));
+                        return;
+                    }
+                    data.forEach(msg => {
+                        const card = $('<div class="card p-4"></div>');
+                        const header = $('<div class="flex justify-between items-start gap-3 mb-2"></div>');
+                        const info = $('<div></div>');
+                        info.append($('<h5 class="mb-0 font-semibold"></h5>').text(msg.subject));
+                        const dateStr = msg.created_at ? new Date(msg.created_at).toLocaleString() : '';
+                        info.append($('<small class="text-muted"></small>').text(`${msg.sender_name} (${msg.sender_email}) • ${dateStr}`));
+                        const delBtn = $(`<button type="button" class="btn btn-danger btn-sm delete-message-btn" data-id="${msg.id}"><i class="fas fa-trash"></i></button>`);
+                        header.append(info, delBtn);
+                        const body = $('<p class="mb-0 text-sm whitespace-pre-line"></p>').text(msg.message);
+                        card.append(header, body);
+                        container.append(card);
+                    });
+                });
+            }
+
+            $(document).on('click', '.delete-message-btn', function() {
+                const id = $(this).data('id');
+                Swal.fire({
+                    title: 'Delete this message?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: `/api/contact/${id}/`,
+                            type: 'DELETE',
+                            success: function() {
+                                loadMessages();
+                                Swal.fire('Deleted!', 'Message removed.', 'success');
+                            }
+                        });
+                    }
+                });
+            });
 
             function loadProfile() {
                 $.ajax({

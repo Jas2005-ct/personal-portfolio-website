@@ -125,6 +125,13 @@ class ContactMessageSerializer(serializers.ModelSerializer):
         fields = ['id', 'sender_name', 'sender_email', 'subject', 'message', 'created_at', 'website']
         read_only_fields = ['user', 'created_at']
 
+    def validate_sender_name(self, value):
+        """Ensure sender_name is non-empty after stripping whitespace."""
+        cleaned = (value or '').strip()
+        if not cleaned:
+            raise serializers.ValidationError("Name is required.")
+        return cleaned
+
     def validate_website(self, value):
         """Honeypot validation - if filled, it's likely a bot"""
         if value:
