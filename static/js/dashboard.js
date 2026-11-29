@@ -134,6 +134,9 @@ $(document).ready(function() {
                             $('#profile-id').val(profile.id);
                             $('input[name="name"]').val(profile.name);
                             $('input[name="title"]').val(profile.title);
+                            $('input[name="headline"]').val(profile.headline || '');
+                            $('input[name="availability_status"]').val(profile.availability_status || '');
+                            $('input[name="location"]').val(profile.location || '');
                             $('textarea[name="bio"]').val(profile.bio);
                             $('textarea[name="philosophy"]').val(profile.philosophy);
                             $('input[name="phone"]').val(profile.phone);
@@ -591,6 +594,10 @@ $(document).ready(function() {
                 let form = $(this);
                 let endpoint = form.data('endpoint');
                 let formData = new FormData(this);
+                let featuredInput = form.find('input[name="is_featured"]');
+                if (featuredInput.length) {
+                    formData.set('is_featured', featuredInput.is(':checked') ? 'true' : 'false');
+                }
                 let id = form.find('input[name="id"]').val();
                 
                 let url = id ? `/api/${endpoint}/${id}/` : `/api/${endpoint}/`;
@@ -650,7 +657,9 @@ $(document).ready(function() {
                     $.each(data, function(key, value) {
                         let input = form.find(`[name="${key}"]`);
                         if (input.attr('type') !== 'file') {
-                            if (key === 'tech_stack_ids' && endpoint === 'projects') {
+                            if (input.attr('type') === 'checkbox') {
+                                input.prop('checked', Boolean(value));
+                            } else if (key === 'tech_stack_ids' && endpoint === 'projects') {
                                 // Handle Tom Select for Projects
                                 // Assuming 'technologies' is returned with full objects, map to IDs
                                 let selectedIds = data.technologies.map(t => t.id);

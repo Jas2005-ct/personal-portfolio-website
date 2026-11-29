@@ -166,6 +166,20 @@
                 var desc = document.getElementById('projectModalDesc');
                 desc.textContent = data.projectDesc || '';
 
+                var metaWrap = document.getElementById('projectModalMetaWrap');
+                var metaEl = document.getElementById('projectModalMeta');
+                if (metaWrap && metaEl) {
+                    var metaParts = [data.projectRole, data.projectCategory, data.projectDate].filter(function (v) {
+                        return v && v !== 'None';
+                    });
+                    if (metaParts.length) {
+                        metaEl.textContent = metaParts.join(' · ');
+                        metaWrap.classList.remove('hidden');
+                    } else {
+                        metaWrap.classList.add('hidden');
+                    }
+                }
+
                 var fillBlock = function (blockId, textId, value) {
                     var container = document.getElementById(blockId);
                     var textEl = document.getElementById(textId);
@@ -297,6 +311,47 @@
                     document.getElementById('certModalImg').src = img.src;
                     document.getElementById('certModalTitle').textContent = title ? title.textContent : 'Certificate';
                     openModal('certificateModal');
+                }
+            });
+        });
+
+        // Project category filter
+        var filterBtns = document.querySelectorAll('[data-project-filter]');
+        var projectItems = document.querySelectorAll('.project-item');
+        if (filterBtns.length && projectItems.length) {
+            filterBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var selected = btn.getAttribute('data-project-filter');
+                    filterBtns.forEach(function (b) {
+                        var active = b === btn;
+                        b.classList.toggle('bg-accent-500', active);
+                        b.classList.toggle('border-accent-500', active);
+                        b.classList.toggle('text-white', active);
+                        b.classList.toggle('bg-card', !active);
+                        b.classList.toggle('border-line', !active);
+                        b.classList.toggle('text-ink-600', !active);
+                    });
+                    projectItems.forEach(function (item) {
+                        var cat = item.getAttribute('data-category') || '';
+                        item.classList.toggle('hidden', selected !== 'all' && cat !== selected);
+                    });
+                });
+            });
+        }
+
+        // Copy email button
+        document.querySelectorAll('[data-copy-email]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var email = btn.getAttribute('data-copy-email');
+                if (!email) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(email).then(function () {
+                        showToast('Email copied to clipboard!', false);
+                    }).catch(function () {
+                        showToast(email, false);
+                    });
+                } else {
+                    showToast(email, false);
                 }
             });
         });

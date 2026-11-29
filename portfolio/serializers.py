@@ -45,13 +45,18 @@ class CertificateSerializer(serializers.ModelSerializer):
         read_only_fields = ['user']
 
 class ProfessionSerializer(serializers.ModelSerializer):
+    technologies = TechStackSerializer(many=True, read_only=True)
+    tech_stack_ids = serializers.PrimaryKeyRelatedField(
+        many=True, write_only=True, required=False, queryset=TechStack.objects.all(), source='technologies'
+    )
+
     class Meta:
         model = Profession
         fields = [
             'id', 'experience', 'company', 'role', 'location', 'description',
-            'duration', 'start_date', 'end_date',
+            'duration', 'start_date', 'end_date', 'technologies', 'tech_stack_ids',
         ]
-        read_only_fields = ['user']
+        read_only_fields = ['user', 'technologies']
 
 class ProjectSerializer(serializers.ModelSerializer):
     technologies = TechStackSerializer(many=True, read_only=True)
@@ -64,7 +69,8 @@ class ProjectSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'title', 'image', 'description', 'motive', 'problem_statement',
             'technologies', 'tech_stack_ids', 'github_link', 'live_demo',
-            'impact', 'architecture_notes',
+            'impact', 'architecture_notes', 'role', 'category', 'is_featured',
+            'completed_date',
         ]
         read_only_fields = ['user']
 
@@ -161,7 +167,8 @@ class ProfileSerializer(serializers.ModelSerializer):
         model = Profile
         # Explicit fields so the internal user PK is never exposed.
         fields = [
-            'id', 'name', 'title', 'bio', 'profile_image', 'phone', 'address',
+            'id', 'name', 'title', 'headline', 'availability_status', 'location',
+            'bio', 'profile_image', 'phone', 'address',
             'technologies', 'tech_stack_ids', 'philosophy',
             'now_building', 'currently_learning', 'email',
         ]

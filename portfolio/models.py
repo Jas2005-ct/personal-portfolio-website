@@ -33,6 +33,15 @@ class Profile(models.Model):
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     title = models.CharField(max_length=100, help_text="e.g. Full Stack Developer", null=True, blank=True)
+    headline = models.CharField(
+        max_length=200, blank=True, default='',
+        help_text="One-line value proposition shown in the hero")
+    availability_status = models.CharField(
+        max_length=100, blank=True, default='',
+        help_text="e.g. Open to Backend / Full-Stack Roles")
+    location = models.CharField(
+        max_length=100, blank=True, default='',
+        help_text="e.g. Coimbatore, India (IST)")
     bio = models.TextField(blank=True)
     profile_image = models.ImageField(upload_to='profile_images/', null=True, blank=True)
     phone = models.CharField(max_length=20, blank=True, null=True)
@@ -119,6 +128,7 @@ class Profession(models.Model):
     duration = models.CharField(max_length=100)
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True)
+    technologies = models.ManyToManyField(TechStack, blank=True)
 
     def __str__(self):
         return self.company
@@ -135,6 +145,10 @@ class Project(models.Model):
     live_demo = models.URLField(null=True, blank=True)    
     impact = models.TextField(blank=True, help_text="Quantifiable results, e.g., 'Reduced load time by 30%'")
     architecture_notes = models.TextField(blank=True, help_text="Deep-dive into technical decisions and trade-offs")
+    role = models.CharField(max_length=100, blank=True, default='', help_text="e.g. Sole Developer, Backend Lead")
+    category = models.CharField(max_length=50, blank=True, default='', help_text="e.g. Backend, Full-Stack, Real-Time")
+    is_featured = models.BooleanField(default=False, help_text="Highlight as a featured project")
+    completed_date = models.CharField(max_length=50, blank=True, default='', help_text="e.g. 2026 or Mar 2026")
 
     def __str__(self):
         return self.title

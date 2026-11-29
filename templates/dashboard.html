@@ -64,6 +64,20 @@
                         <input type="text" class="form-control" name="title" value="{{ profile.title }}">
                     </div>
                     <div class="mb-3">
+                        <label class="form-label">Hero Headline (1-line value proposition)</label>
+                        <input type="text" class="form-control" name="headline" value="{{ profile.headline }}" placeholder="e.g. I build resilient Django APIs and real-time web apps.">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="form-label">Availability Status</label>
+                            <input type="text" class="form-control" name="availability_status" value="{{ profile.availability_status }}" placeholder="e.g. Open to Backend / Full-Stack Roles">
+                        </div>
+                        <div>
+                            <label class="form-label">Location &amp; Timezone</label>
+                            <input type="text" class="form-control" name="location" value="{{ profile.location }}" placeholder="e.g. Coimbatore, India (IST)">
+                        </div>
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label">Bio</label>
                         <textarea class="form-control" name="bio" rows="3">{{ profile.bio }}</textarea>
                     </div>
@@ -266,6 +280,19 @@
                     <div class="grid grid-cols-12 gap-4">
                         <div class="md:col-span-6 col-span-12">
                             <input type="text" class="form-control" name="title" placeholder="Project Title" required>
+                        </div>
+                        <div class="md:col-span-3 col-span-12">
+                            <input type="text" class="form-control" name="category" placeholder="Category (e.g. Backend, Full-Stack)">
+                        </div>
+                        <div class="md:col-span-3 col-span-12">
+                            <input type="text" class="form-control" name="completed_date" placeholder="Completed (e.g. Mar 2026)">
+                        </div>
+                        <div class="md:col-span-6 col-span-12">
+                            <input type="text" class="form-control" name="role" placeholder="Your Role (e.g. Sole Developer)">
+                        </div>
+                        <div class="md:col-span-6 col-span-12 flex items-center gap-2 pt-2">
+                            <input type="checkbox" id="project-is-featured" name="is_featured" class="w-4 h-4">
+                            <label for="project-is-featured" class="form-label mb-0 cursor-pointer">Featured Project</label>
                         </div>
                         <div class="md:col-span-6 col-span-12">
                             <label class="form-label">Technologies</label>

@@ -5,6 +5,7 @@
 @theme {
     --font-outfit: 'Outfit', sans-serif;
     --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     /* Neutral scale (zinc) — text & surfaces */
     --color-ink-900: #18181b;

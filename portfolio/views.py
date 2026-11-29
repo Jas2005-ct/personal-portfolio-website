@@ -70,9 +70,19 @@ class HomeView(TemplateView):
         )
         context['education'] = Education.objects.filter(user=user)
         context['certificates'] = Certificate.objects.filter(user=user)
-        context['professions'] = Profession.objects.filter(user=user, experience='professional').order_by('-start_date')
-        context['internships'] = Profession.objects.filter(user=user, experience='internship').order_by('-start_date')
-        context['projects'] = Project.objects.filter(user=user).prefetch_related('technologies__section')
+        context['professions'] = (
+            Profession.objects.filter(user=user, experience='professional')
+            .prefetch_related('technologies')
+            .order_by('-start_date')
+        )
+        context['internships'] = (
+            Profession.objects.filter(user=user, experience='internship')
+            .prefetch_related('technologies')
+            .order_by('-start_date')
+        )
+        projects_qs = Project.objects.filter(user=user).prefetch_related('technologies__section').order_by('-is_featured', '-id')
+        context['projects'] = projects_qs
+        context['project_categories'] = sorted({p.category.strip() for p in projects_qs if p.category and p.category.strip()})
         context['social_links'] = SocialLink.objects.filter(user=user).first()
         context['resume'] = Resume.objects.filter(user=user).first()
         return context
