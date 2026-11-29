@@ -16,26 +16,29 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Poetry
-        run: pipx install poetry
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.11.7"
+          enable-cache: true
 
       - name: Install dependencies
-        run: poetry install --no-interaction
+        run: uv sync --frozen
 
       - name: Check for missing migrations
-        run: poetry run python manage.py makemigrations --check --dry-run
+        run: uv run python manage.py makemigrations --check --dry-run
         env:
           SECRET_KEY: ci-secret-key-not-for-production
           DEBUG: "True"
 
       - name: Django system check (deploy)
-        run: poetry run python manage.py check --deploy
+        run: uv run python manage.py check --deploy
         env:
           SECRET_KEY: ci-secret-key-not-for-production
           DEBUG: "True"
 
       - name: Run tests
-        run: poetry run python manage.py test
+        run: uv run python manage.py test
         env:
           SECRET_KEY: ci-secret-key-not-for-production
           DEBUG: "True"

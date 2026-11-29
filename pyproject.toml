@@ -21,13 +21,7 @@ dependencies = [
     "django-tailwind (>=4.0.0,<5.0.0)"
 ]
 
-[tool.poetry]
-packages = [
-    {include = "portfolio"},
-    {include = "project"},
-    {include = "theme"},
-]
-
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+[tool.uv]
+# This is a Django application, not a distributable library. uv should only
+# install the dependencies above and leave the project source on sys.path.
+package = false
