@@ -66,7 +66,8 @@ class HomeView(TemplateView):
             .objects
             .select_related('section')
             .filter(section__show_on_portfolio=True)
-            .order_by('section__name', Lower('name'))
+            .annotate(section_count=Count('section__tech_section'))
+            .order_by('-section_count', 'section__name', Lower('name'))
         )
         context['education'] = Education.objects.filter(user=user)
         context['certificates'] = Certificate.objects.filter(user=user)

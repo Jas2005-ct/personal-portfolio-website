@@ -83,7 +83,7 @@
     <nav id="site-nav" class="fixed top-0 w-full z-40 backdrop-blur-xl border-b transition-all duration-300 ease-smooth">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-14">
             <a href="#home"
-                class="font-display text-lg font-bold text-ink-900 tracking-tight transition-colors duration-300 hover:text-accent-500">Portfolio</a>
+                class="font-display text-lg font-bold text-ink-900 tracking-tight transition-colors duration-300 hover:text-accent-500">{{ profile.name|default:"Portfolio" }}<span class="text-accent-500">.</span></a>
             <button type="button" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false"
                 class="md:hidden p-2 text-ink-500 hover:text-accent-500 transition-colors duration-300">
                 <svg class="icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
@@ -119,7 +119,8 @@
     </nav>
 
     <!-- Hero Section -->
-    <section id="home" class="pt-24 pb-10 md:pt-28 md:pb-16 lg:min-h-[80vh] lg:flex lg:items-center px-4 sm:px-6">
+    <section id="home" class="relative pt-24 pb-10 md:pt-28 md:pb-16 lg:min-h-[82vh] lg:flex lg:items-center px-4 sm:px-6 overflow-hidden">
+        <div class="hero-grid absolute inset-0 -z-10 pointer-events-none" aria-hidden="true"></div>
         <div class="max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-[1.35fr_auto] items-center gap-8 lg:gap-12 text-center lg:text-left">
             <div class="order-2 lg:order-1">
                 {% if profile.availability_status %}
@@ -157,7 +158,7 @@
                         class="inline-flex items-center justify-center border border-line bg-card text-ink-700 font-medium text-sm px-5 py-2.5 rounded-lg transition-all duration-300 ease-smooth hover:border-accent-500 hover:text-accent-500 shadow-soft">Resume</a>
                     {% endif %}
                     <a href="#projects"
-                        class="inline-flex items-center justify-center border border-line bg-surface text-ink-700 font-medium text-sm px-5 py-2.5 rounded-lg transition-all duration-300 ease-smooth hover:border-accent-500 hover:text-accent-500">View Projects</a>
+                        class="inline-flex items-center justify-center border border-line bg-card text-ink-700 font-medium text-sm px-5 py-2.5 rounded-lg transition-all duration-300 ease-smooth hover:border-accent-500 hover:text-accent-500 shadow-soft">View Projects</a>
                 </div>
                 <!-- Social Links -->
                 <div
@@ -210,7 +211,7 @@
             <div class="order-1 lg:order-2 flex justify-center">
                 {% if profile and profile.profile_image %}
                 <div id="hero-img-container"
-                    class="w-36 h-36 lg:w-52 lg:h-52 rounded-full overflow-hidden border-2 border-line shadow-soft motion-safe:animate-zoom-in">
+                    class="w-36 h-36 lg:w-52 lg:h-52 rounded-full overflow-hidden border border-line ring-4 ring-white shadow-soft-hover motion-safe:animate-zoom-in">
                     <img id="hero-img" src="{{ profile.profile_image.url|optimized:400 }}" alt="Profile"
                         width="208" height="208" fetchpriority="high" decoding="async"
                         class="w-full h-full object-cover">
@@ -224,6 +225,10 @@
                 {% endif %}
             </div>
         </div>
+        <a href="#about"
+            class="hidden lg:inline-flex items-center gap-1.5 absolute bottom-6 left-1/2 -translate-x-1/2 font-mono text-xs text-ink-400 hover:text-accent-500 transition-colors duration-300">
+            Explore work <span aria-hidden="true">&darr;</span>
+        </a>
     </section>
 
     <!-- About, Highlights & Tech Stack (3 columns on lg) -->
@@ -233,11 +238,12 @@
                 <span class="font-mono text-xs font-medium uppercase tracking-widest text-accent-500">01 — About</span>
                 <h2 class="text-2xl md:text-3xl font-bold text-ink-900 mt-1">About Me</h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- About card -->
-                <div class="w-full lg:col-span-1">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Left Column: About + Highlights -->
+                <div class="{% if tech_stack %}lg:col-span-5{% else %}lg:col-span-12{% endif %} flex flex-col gap-6">
+                    <!-- About card -->
                     <div
-                        class="h-full bg-card border border-line shadow-soft rounded-xl p-5 md:p-6 text-left transition-all duration-300 ease-smooth hover:border-accent-500 hover:shadow-soft-hover">
+                        class="bg-card border border-line shadow-soft rounded-xl p-5 md:p-6 text-left transition-all duration-300 ease-smooth hover:border-accent-500 hover:shadow-soft-hover">
                         <p id="about-bio" class="text-sm md:text-base text-ink-600 mb-4 leading-relaxed">
                             {{ profile.bio|default:"No bio available." }}</p>
                         {% if profile.philosophy %}
@@ -251,13 +257,12 @@
                             <p id="about-philosophy" class="text-ink-500 text-sm italic leading-relaxed">{{ profile.philosophy }}</p>
                         </div>
                         {% endif %}
-                        <div
-                            class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-4 border-t border-line">
+                        <div class="flex flex-col gap-2.5 mt-4 pt-4 border-t border-line">
                             <!-- Phone -->
                             <div class="reveal-child" style="transition-delay: 100ms">
                                 <div
-                                    class="h-full bg-accent-50 border border-accent-100 shadow-soft rounded-lg p-3 flex flex-col items-center justify-center text-center overflow-hidden transition-all duration-300 ease-smooth hover:border-accent-500">
-                                    <svg class="icon w-4 h-4 text-accent-500 mb-1 shrink-0"
+                                    class="bg-accent-50 border border-accent-100 shadow-soft rounded-lg px-3.5 py-2.5 flex items-center gap-2.5 transition-all duration-300 ease-smooth hover:border-accent-500">
+                                    <svg class="icon w-4 h-4 text-accent-500 shrink-0"
                                         fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
                                         aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -265,7 +270,7 @@
                                     </svg>
                                     {% if profile.phone %}
                                     <a id="about-phone" href="tel:{{ profile.phone }}"
-                                        class="text-xs font-medium text-accent-700 hover:underline break-words max-w-full"
+                                        class="text-xs font-medium text-accent-700 hover:underline truncate"
                                         title="{{ profile.phone }}">{{ profile.phone }}</a>
                                     {% else %}
                                     <span id="about-phone" class="text-xs font-medium text-ink-400">Not listed</span>
@@ -275,8 +280,8 @@
                             <!-- Email -->
                             <div class="reveal-child" style="transition-delay: 200ms">
                                 <div
-                                    class="h-full bg-accent-50 border border-accent-100 shadow-soft rounded-lg p-3 flex flex-col items-center justify-center text-center overflow-hidden transition-all duration-300 ease-smooth hover:border-accent-500">
-                                    <svg class="icon w-4 h-4 text-accent-500 mb-1 shrink-0"
+                                    class="bg-accent-50 border border-accent-100 shadow-soft rounded-lg px-3.5 py-2.5 flex items-center gap-2.5 transition-all duration-300 ease-smooth hover:border-accent-500">
+                                    <svg class="icon w-4 h-4 text-accent-500 shrink-0"
                                         fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
                                         aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -284,7 +289,7 @@
                                     </svg>
                                     {% if profile.user.email %}
                                     <a id="about-email" href="mailto:{{ profile.user.email }}"
-                                        class="text-xs font-medium text-accent-700 hover:underline break-words max-w-full"
+                                        class="text-xs font-medium text-accent-700 hover:underline truncate"
                                         title="{{ profile.user.email }}">{{ profile.user.email }}</a>
                                     {% else %}
                                     <span id="about-email" class="text-xs font-medium text-ink-400">Not listed</span>
@@ -293,20 +298,16 @@
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Highlights card -->
-                <div class="w-full">
+                    <!-- Highlights card -->
                     <div
-                        class="h-full bg-card border border-line shadow-soft rounded-xl p-5 md:p-6 transition-all duration-300 ease-smooth hover:border-accent-500 hover:shadow-soft-hover">
+                        class="flex-1 bg-card border border-line shadow-soft rounded-xl p-5 md:p-6 transition-all duration-300 ease-smooth hover:border-accent-500 hover:shadow-soft-hover">
                         <h3 class="text-base font-bold mb-4 text-ink-900">Highlights</h3>
 
-                        <h5 class="text-ink-500 font-semibold text-xs uppercase tracking-widest mb-1">Now Building
-                        </h5>
+                        <h5 class="text-ink-500 font-semibold text-xs uppercase tracking-widest mb-1">Now Building</h5>
                         <p class="text-ink-600 text-sm leading-relaxed mb-4">{{ profile.now_building|default:"Exciting new projects in progress." }}</p>
 
-                        <h5 class="text-ink-500 font-semibold text-xs uppercase tracking-widest mb-1">Currently
-                            Learning</h5>
+                        <h5 class="text-ink-500 font-semibold text-xs uppercase tracking-widest mb-1">Currently Learning</h5>
                         <p class="text-ink-600 text-sm leading-relaxed mb-4">{{ profile.currently_learning|default:"Exploring new tools and frameworks." }}</p>
 
                         <div class="pt-4 border-t border-line grid grid-cols-2 gap-3">
@@ -322,17 +323,20 @@
                     </div>
                 </div>
 
-                <!-- Tech Stack card -->
+                <!-- Right Column: Tech Stack card -->
                 {% if tech_stack %}
-                <div id="tech-stack" class="w-full md:col-span-2 lg:col-span-1 scroll-reveal">
+                <div id="tech-stack" class="lg:col-span-7 scroll-reveal">
                     <div
                         class="h-full bg-card border border-line shadow-soft rounded-xl p-5 md:p-6 transition-all duration-300 ease-smooth hover:border-accent-500 hover:shadow-soft-hover">
                         <h3 class="text-base font-bold mb-4 text-ink-900">Tech Stack</h3>
                         {% regroup tech_stack by section.name as grouped_tech %}
-                        <div class="space-y-4 md:max-h-[22rem] md:overflow-y-auto md:pr-1 tech-scroll">
+                        <div class="divide-y divide-line">
                             {% for group in grouped_tech %}
-                            <div>
-                                <div class="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-400 mb-1.5">{{ group.grouper }}</div>
+                            <div class="py-3.5 first:pt-0 last:pb-0">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-ink-500">{{ group.grouper }}</span>
+                                    <span class="font-mono text-[10px] text-ink-400">{{ group.list|length }}</span>
+                                </div>
                                 <div class="flex flex-wrap gap-1.5">
                                     {% for tech in group.list %}
                                     <span
@@ -752,7 +756,7 @@
                 <div class="flex flex-wrap items-center gap-3 shrink-0">
                     {% if profile.user.email %}
                     <button type="button" data-copy-email="{{ profile.user.email }}"
-                        class="inline-flex items-center justify-center gap-2 border border-line bg-surface text-ink-700 font-medium text-sm px-4 py-2.5 rounded-lg transition-all duration-300 ease-smooth hover:border-accent-500 hover:text-accent-500">
+                        class="inline-flex items-center justify-center gap-2 border border-line bg-card text-ink-700 font-medium text-sm px-4 py-2.5 rounded-lg transition-all duration-300 ease-smooth hover:border-accent-500 hover:text-accent-500 shadow-soft">
                         Copy Email
                     </button>
                     {% endif %}
