@@ -5,6 +5,7 @@
 @theme {
     --font-outfit: 'Outfit', sans-serif;
     --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     /* Neutral scale (zinc) — text & surfaces */
     --color-ink-900: #18181b;
@@ -16,9 +17,9 @@
     --color-ink-300: #d4d4d8;
 
     /* Surfaces */
-    --color-surface: #f7f6f2;
+    --color-surface: #eeece6;
     --color-card: #ffffff;
-    --color-line: #e4e4e7;
+    --color-line: #dcd9d0;
 
     /* Single accent: indigo */
     --color-accent-50: #eef2ff;
@@ -68,7 +69,7 @@
     --color-aquamarine: #80ffdb;
     --color-aquamarine-900: #e5fff8;
 
-    --shadow-soft: 0 1px 2px rgba(24, 24, 27, 0.05);
+    --shadow-soft: 0 2px 6px rgba(24, 24, 27, 0.06);
     --shadow-soft-hover: 0 4px 12px rgba(24, 24, 27, 0.08);
     --shadow-soft-strong: 0 4px 14px rgba(79, 70, 229, 0.25);
 
@@ -179,7 +180,7 @@ section.scroll-reveal.is-visible .reveal-child {
 /* Header: frosted by default (safe without JS), transparent over the hero */
 #site-nav {
     background-color: rgba(255, 255, 255, 0.72);
-    border-bottom-color: #e4e4e7;
+    border-bottom-color: #dcd9d0;
     box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
     transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
         border-bottom-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
@@ -219,4 +220,11 @@ section.scroll-reveal.is-visible .reveal-child {
 .projects-scroll::-webkit-scrollbar-thumb:hover,
 .modal-scroll::-webkit-scrollbar-thumb:hover {
     background-color: #a1a1aa;
+}
+
+.hero-grid {
+    background-image: radial-gradient(rgba(24, 24, 27, 0.09) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 60%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 60%, transparent 100%);
 }

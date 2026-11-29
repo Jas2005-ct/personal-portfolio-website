@@ -61,19 +61,29 @@ class HomeView(TemplateView):
         profile = Profile.objects.filter(user=user).prefetch_related('technologies__section').first()
         context['profile'] = profile
         context['json_ld'] = self._build_json_ld(profile, self.request)
-        section_order = ['python', 'frontend', 'database', 'data-analytics']
         context['tech_stack'] = (
             TechStack
             .objects
             .select_related('section')
-            .filter(section__slug__in=section_order, section__show_on_portfolio=True)
-            .order_by(Lower('name'))
+            .filter(section__show_on_portfolio=True)
+            .annotate(section_count=Count('section__tech_section'))
+            .order_by('-section_count', 'section__name', Lower('name'))
         )
         context['education'] = Education.objects.filter(user=user)
         context['certificates'] = Certificate.objects.filter(user=user)
-        context['professions'] = Profession.objects.filter(user=user, experience='professional').order_by('-start_date')
-        context['internships'] = Profession.objects.filter(user=user, experience='internship').order_by('-start_date')
-        context['projects'] = Project.objects.filter(user=user).prefetch_related('technologies__section')
+        context['professions'] = (
+            Profession.objects.filter(user=user, experience='professional')
+            .prefetch_related('technologies')
+            .order_by('-start_date')
+        )
+        context['internships'] = (
+            Profession.objects.filter(user=user, experience='internship')
+            .prefetch_related('technologies')
+            .order_by('-start_date')
+        )
+        projects_qs = Project.objects.filter(user=user).prefetch_related('technologies__section').order_by('-is_featured', '-id')
+        context['projects'] = projects_qs
+        context['project_categories'] = sorted({p.category.strip() for p in projects_qs if p.category and p.category.strip()})
         context['social_links'] = SocialLink.objects.filter(user=user).first()
         context['resume'] = Resume.objects.filter(user=user).first()
         return context
@@ -110,10 +120,17 @@ class DashboardView(SuperAdminMixin, TemplateView):
         context['testimonials'] = Testimonial.objects.filter(user=user)
         return context
 
+def _get_client_ip(request):
+    forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if forwarded_for:
+        return forwarded_for.split(',')[0].strip()
+    return request.META.get('REMOTE_ADDR', 'unknown')
+
+
 def login_view(request):
     rate_limited = False
     if request.method == 'POST':
-        ip = request.META.get('REMOTE_ADDR', 'unknown')
+        ip = _get_client_ip(request)
         attempts_key = f'login-failed-attempts:{ip}'
         rate_limited = cache.get(attempts_key, 0) >= MAX_LOGIN_ATTEMPTS
         if rate_limited:
@@ -256,11 +273,30 @@ class ContactMessageViewSet(viewsets.ModelViewSet):
     queryset = ContactMessage.objects.all()
     serializer_class = ContactMessageSerializer
     throttle_scope = 'contact'
+    pagination_class = None
+
+    def initialize_request(self, request, *args, **kwargs):
+        # Skip SessionAuthentication on public POST /api/contact/ so neither
+        # anonymous visitors nor logged-in admins hit CSRF 403s.
+        self._skip_auth = request.method == 'POST'
+        return super().initialize_request(request, *args, **kwargs)
+
+    def get_authenticators(self):
+        if getattr(self, '_skip_auth', False):
+            return []
+        return super().get_authenticators()
 
     def get_permissions(self):
         if self.action == 'create':
             return [permissions.AllowAny()]
         return [permissions.IsAuthenticated()]
+
+    def get_throttles(self):
+        # The 10/hour 'contact' scope protects the public form. Dashboard
+        # reads and deletes are authenticated and must not consume that quota.
+        if self.action == 'create':
+            return super().get_throttles()
+        return []
 
     def get_queryset(self):
         if self.request.user.is_authenticated:

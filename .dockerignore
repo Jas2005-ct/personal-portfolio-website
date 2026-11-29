@@ -24,6 +24,5 @@ nosetests.xml
 coverage.xml
 *.cover
 .hypothesis/
-poetry.lock
 README.md
 Project_Summary_Report.md

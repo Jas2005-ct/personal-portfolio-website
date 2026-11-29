@@ -43,8 +43,8 @@ Hosting a Django app requires more than just copying files. We had to transform 
 
 ### C. The Build Script (`build.sh`)
 Render needs instructions on how to set up your server. We wrote a script that runs automatically every time you push code:
-1.  `pip install poetry`: Installs the package manager.
-2.  `poetry install`: Downloads all libraries (Django, DRF, Gunicorn).
+1.  Installs **uv** (pinned standalone binary) as the package manager.
+2.  `uv sync --frozen`: Downloads exactly the library versions pinned in `uv.lock` (Django, DRF, Gunicorn).
 3.  `collectstatic`: Gathers all CSS/JS into one folder for Whitenoise to serve.
 4.  `migrate`: Updates the PostgreSQL database structure to match your Models.
 5.  `createsuperuser_if_none_exists`: (See below).
