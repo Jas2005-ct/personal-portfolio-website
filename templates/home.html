@@ -536,7 +536,7 @@
             </div>
             <div id="projects-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {% for proj in projects %}
-                <div class="reveal-child project-item" data-category="{{ proj.category }}"
+                <div class="reveal-child project-item" data-category="{{ proj.category.strip }}"
                     style="transition-delay: {% widthratio forloop.counter0 1 60 %}ms">
                     <div tabindex="0" role="button" class="project-card h-full flex flex-col bg-card border {% if proj.is_featured %}border-accent-200{% else %}border-line{% endif %} shadow-soft rounded-xl p-4 cursor-pointer transition-all duration-300 ease-smooth hover:border-accent-500 hover:shadow-soft-hover focus:outline-none focus:ring-2 focus:ring-accent-500 group"
                         data-project-title="{{ proj.title }}" data-project-desc="{{ proj.description }}"

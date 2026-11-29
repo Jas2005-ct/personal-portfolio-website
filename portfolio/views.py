@@ -291,6 +291,13 @@ class ContactMessageViewSet(viewsets.ModelViewSet):
             return [permissions.AllowAny()]
         return [permissions.IsAuthenticated()]
 
+    def get_throttles(self):
+        # The 10/hour 'contact' scope protects the public form. Dashboard
+        # reads and deletes are authenticated and must not consume that quota.
+        if self.action == 'create':
+            return super().get_throttles()
+        return []
+
     def get_queryset(self):
         if self.request.user.is_authenticated:
             return self.queryset.filter(user=self.request.user)
